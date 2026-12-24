@@ -1,0 +1,202 @@
+3:D67C ; lamp shows, reached through the table at 3:D674 (Celebration 0-3)
+3:D776
+3:D786
+3:D798
+2:A00F ; far entry 0F
+2:A1E1 ; far entry 0F of pair 2
+2:A018 ; far entry 18
+3:CCC2 ; far entry 18 of pair 2
+2:A027 ; far entry 27
+3:C3B9 ; far entry 27 of pair 2
+2:A02A ; far entry 2A
+4:A006 ; far entry 06
+4:A06B ; far entry 06 of pair 4
+4:A009 ; far entry 09
+4:A06C ; far entry 09 of pair 4
+4:A015 ; far entry 15
+4:BB50 ; far entry 15 of pair 4
+4:A018 ; far entry 18
+4:BB84 ; far entry 18 of pair 4
+4:A01B ; far entry 1B
+5:D828 ; far entry 1B of pair 4
+4:A024 ; far entry 24
+5:CF01 ; far entry 24 of pair 4
+4:A030 ; far entry 30
+5:D8C2 ; far entry 30 of pair 4
+6:A000 ; far entry 00
+6:A045 ; far entry 00 of pair 6
+6:A448 ; far entry 09 of pair 6
+6:A44B ; far entry 0C of pair 6
+6:A015 ; far entry 15
+7:D6D7 ; far entry 15 of pair 6
+6:A018 ; far entry 18
+6:A01B ; far entry 1B
+6:A648 ; far entry 1B of pair 6
+8:A000 ; far entry 00
+8:A045 ; far entry 00 of pair 8
+8:A003 ; far entry 03
+8:A1BC ; far entry 03 of pair 8
+8:A006 ; far entry 06
+8:A258 ; far entry 06 of pair 8
+8:A009 ; far entry 09
+8:A358 ; far entry 09 of pair 8
+8:A00C ; far entry 0C
+8:A443 ; far entry 0C of pair 8
+8:A015 ; far entry 15
+8:AD61 ; far entry 15 of pair 8
+8:A018 ; far entry 18
+8:ADA3 ; far entry 18 of pair 8
+8:A01B ; far entry 1B
+8:ADC5 ; far entry 1B of pair 8
+C:A009 ; far entry 09
+C:A033 ; far entry 09 of pair C
+F:E6A5 ; game state 0C
+0:A687 ; game state 22
+0:A711 ; game state 24
+0:A687 ; game state 26
+1:DE1B ; game state 28
+1:DE29 ; game state 2A
+1:DEB5 ; game state 2C
+1:D1D6 ; game state 40
+1:C9A7 ; game state 42
+1:D122 ; game state 44
+1:D128 ; game state 48
+0:A3DE ; game state 4A
+1:D11C ; game state 4C
+F:E65E ; game state 4E
+0:A4EB ; game state 50
+0:A532 ; game state 52
+0:A4CC ; game state 54
+2:A644 ; object state 01
+2:A600 ; object state 02
+2:A5C8 ; object state 03
+2:A550 ; object state 04
+2:A600 ; object state 05
+2:A5C8 ; object state 06
+2:A550 ; object state 07
+3:CF03 ; object state 08
+3:CE49 ; object state 0A
+3:CA32 ; object state 0B
+3:CA25 ; object state 0C
+3:C975 ; object state 0D
+3:C94D ; object state 0E
+3:C8D9 ; object state 0F
+2:BEC1 ; object state 10
+2:BDDF ; object state 12
+2:BDC4 ; object state 13
+2:BB0D ; object state 16
+2:B9EE ; object state 17
+2:B8CF ; object state 18
+2:B86C ; object state 19
+2:B83A ; object state 1A
+2:B81A ; object state 1B
+2:B7E9 ; object state 1C
+2:B6B6 ; object state 1D
+2:B6A4 ; object state 1E
+2:B683 ; object state 1F
+2:B665 ; object state 20
+2:B60E ; object state 21
+2:B73B ; object state 22
+2:B5B4 ; object state 23
+2:B57A ; object state 24
+2:B502 ; object state 25
+2:B4DB ; object state 26
+2:B59E ; object state 27
+2:B64C ; object state 28
+2:B645 ; object state 29
+2:B45B ; object state 2B
+2:B357 ; object state 2C
+2:B320 ; object state 2D
+2:B317 ; object state 2E
+2:B2E2 ; object state 2F
+2:B269 ; object state 31
+2:B129 ; object state 33
+2:B11F ; object state 34
+2:B0DA ; object state 35
+2:B094 ; object state 36
+2:B082 ; object state 37
+2:B033 ; object state 38
+4:B232 ; text 08
+4:B1D1 ; text 09
+4:B258 ; text 0C
+4:B22A ; text 0D
+4:B245 ; text 0E
+4:B249 ; text 0F
+4:B24D ; text 10
+4:B251 ; text 11
+4:B251 ; text 12
+4:B251 ; text 13
+4:B251 ; text 14
+4:B1B1 ; text 16
+4:B134 ; text 17
+4:B1C9 ; text 18
+4:B1C9 ; text 19
+4:B1C9 ; text 1A
+4:B1C9 ; text 1B
+4:AF34 ; text 1C
+4:AF34 ; text 1D
+4:AF34 ; text 1E
+4:AF34 ; text 1F
+4:B205 ; text 20
+4:B1FD ; text 21
+4:B1DD ; text 22
+4:B1D9 ; text 23
+4:B1C4 ; text 24
+4:B1E1 ; text 25
+4:B1F5 ; text 26
+6:AEB9 ; sound command 08
+6:AEE1 ; sound command 09
+6:AF6A ; sound command 0E
+6:AF8E ; sound command 0F
+6:AF96 ; sound command 10
+6:AFA1 ; sound command 11
+6:AFB8 ; sound command 14
+6:AF2F ; sound command 15
+6:ADFC ; sound command 18
+0:AE7D ; called from E:9590, not seen running
+3:C361 ; new object 00
+3:C345 ; new object 01
+3:C306 ; new object 03
+3:C2EC ; new object 04
+3:C2CB ; new object 05
+3:C281 ; new object 06
+3:C37C ; new object 07
+3:C1D9 ; new object 08
+3:C1AA ; new object 0B
+3:C18D ; new object 0D
+3:C089 ; new object 13
+3:C047 ; new object 19
+3:C027 ; new object 1C
+3:C017 ; new object 1D
+3:C57F ; object step 00
+3:C57C ; object step 01
+3:C586 ; object step 02
+3:C583 ; object step 03
+3:C58D ; object step 04
+3:C58A ; object step 05
+3:C594 ; object step 06
+3:C591 ; object step 07
+3:C598 ; object step 08
+3:C683 ; object path end 00
+3:C699 ; object path end 01
+3:C699 ; object path end 02
+3:C69C ; object path end 03
+3:C683 ; object path end 04
+3:C6A9 ; object path end 05
+3:C6F7 ; object path end 06
+3:C6FA ; object path end 0A
+3:C6FA ; object path end 0B
+3:C88F ; lit stage 01
+3:C88E ; lit stage 02
+3:C88D ; lit stage 03
+3:C88C ; lit stage 04
+3:C8B3 ; stage won 01
+3:C8AF ; stage won 02
+3:C8A8 ; stage won 03
+3:C8A4 ; stage won 04
+3:C610 ; repair a flipper
+3:C616 ; repair a flipper
+3:C61A ; repair a flipper
+3:CD9B ; object thrown out
+3:CDAE ; object thrown out
+F:E000 ; goes on from 1:DFFF over the end of the bank

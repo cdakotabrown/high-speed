@@ -1,0 +1,43 @@
+# bank:address name ; what it does. The same names are used in c/
+E:94BC UpdateBalls
+E:94FD MoveAllBalls
+E:8C7B WalkBall ; pixel by pixel through the collision map
+E:8F0F TileUnder
+E:9640 FlyKickout ; bug: called with JSR, leaves with JMP
+E:96CD MoveFreeBall
+E:9768 LowestBall
+E:944B DrawBall
+E:8971 BounceOffWall
+0:BF2A MarkFreeMove
+0:BF59 MarkHit
+0:BF88 RestoreStartPosition
+0:BFA7 ResolveHit
+0:BE72 LaneIsReady
+0:BE9F Kickback
+0:B5BA RideRail
+0:B7B3 RailFrame
+0:B7C0 RailStep
+0:B76F PlaceOnRail
+0:B982 LeaveRail
+0:B966 SetRailPos
+0:B9BB EnterJail
+0:BA0A InJail
+1:C097 HitWallType ; A = one of 96 types
+1:C7A5 VelocityToSpeed
+1:DA31 GravityStep
+1:DAF5 CollideBalls ; leaves two levels of subroutines at once if they touch
+1:D9DD PushRight
+1:D9E4 PushLeft
+3:D28C FreeStuckBall
+3:D145 SpinSpinners
+3:D0B3 DrainBall
+3:D017 PlaceBallAtPlunger
+4:A216 UpdatePlunger
+5:C37A UpdateFlippers
+5:C42E WhichFlipper
+5:C5F7 ThrowBall
+F:EBE1 AngleToVelocity
+F:F3D4 PushSpinner
+F:F421 RampGuardBlocks
+F:F47C RailVelFromSpeed
+F:F4BE NegateRailVel

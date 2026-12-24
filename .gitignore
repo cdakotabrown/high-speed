@@ -1,0 +1,42 @@
+# Nothing of the game is ever committed: no ROM, nothing extracted from it, nothing made by playing.
+/baserom/*
+!/baserom/README.md
+!/baserom/base.sha1
+*.[nN][eE][sS]
+*.[uU][nN][iI][fF]
+*.[cC][hH][rR]
+*.zip
+*.7z
+*:Zone.Identifier
+
+# the original's code, made from the user's ROM by make disasm
+/src/
+*.cdl
+
+# extracted, captured, played
+/assets/
+/export/
+/screenshots/
+/states/
+*.bin
+*.dmc
+*.nsf
+*.wav
+*.png
+*.ppm
+*.sav
+*.pak
+*.cap
+
+# builds, tools, things that are only read
+/build/
+/docs/wiki/example/build/
+/reference/
+/tools/bin
+/tools/src
+/tools/dotnet
+/.venv
+__pycache__/
+*.o
+*.exe
+*.log

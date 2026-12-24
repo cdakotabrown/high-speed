@@ -1,0 +1,46 @@
+26|frame.c|s,OamNext >= 0xF4,OamNext > 0xF4,
+01|math.c|s/PushDown(b, 9)/PushDown(b, 10)/
+02|walk.c|s/(lo - 0x22) >> 1/(lo - 0x20) >> 1/
+03|walk.c|s/HitPixelX\[1\] >= 4/HitPixelX[1] > 4/
+04|rails.c|s/BallSpeed\[b\] \* 2/BallSpeed[b] * 2 + 1/
+05|rails.c|s/i < 4 \&\& !end/i < 3 \&\& !end/
+06|flippers.c|s,frame + 2 >= 6,frame + 2 >= 5 + 2,
+07|flippers.c|s/, HEIGHTS + f.at); BallYSub/, HEIGHTS + f.at) - 1; BallYSub/
+08|balls.c|s/>= 10 \* 10/> 10 * 10/
+09|balls.c|s/StillFrames\[b\] >= 50/StillFrames[b] > 50/
+10|balls.c|s/from = AfterMoving();/from = AfterMoving() < 0 ? -1 : 0;/
+11|rules.c|s/v < 70/v < 71/
+12|rules.c|s/< 0x28)/<= 0x28)/
+13|camera.c|s,(d - 0x38) / 8,(d - 0x39) / 8,
+14|camera.c|s/lift >> 1/lift >> 2/
+15|plunger.c|s/pull + 1 == 24/pull + 1 == 23/
+16|walls.c|s/= rom8(1, 0xC03A + type)/&/;s/0xC03A + type/0xC03B + type/
+17|balls.c|s/b = ResolveHit(b);/ResolveHit(b);/
+18|walk.c|s/NextRandom() & 7) | 8/NextRandom() \& 7) | 4/
+19|math.c|s/Random\[1\]/Random[0]/
+20|rails.c|s/RailPos\[b\] < rom8(0, 0xBC82 + path)/RailPos[b] <= rom8(0, 0xBC82 + path)/
+21|frame.c|s,>= 7 \&\& !(TiltLeft,>= 8 \&\& !(TiltLeft,
+22|frame.c|s,MultiReady = 0xFF; BallsLocked = 0;,MultiReady = 0xFF;,
+23|frame.c|s,if (Phase < 7 || Phase >= 9) return;,if (Phase < 7 || Phase >= 8) return;,
+24|lamps.c|s,Phase == 7 || Phase == 8,Phase == 7,
+25|lamps.c|s,y >= 0x92,y > 0x92,
+40|objects.c|s/ObjY\[i\] -= 2; if (ObjY\[i\] < 0x10)/ObjY[i] -= 2; if (ObjY[i] < 0x12)/
+41|objects.c|s/Morph\[i\] = 0x1B/Morph[i] = 0x1A/
+42|objects.c|s/if (--ObjX\[i\] < 12)/if (--ObjX[i] < 13)/
+43|sound.c|s/case 0x11: Tempo += S(p)/case 0x11: Tempo += S(p) + 1/
+44|sound.c|s/VibStep = -S(p + 2)/VibStep = S(p + 2)/
+45|sound.c|s/u8 half = (u8)((v - ram\[0x56B\]) >> 1)/u8 half = (u8)((v - ram[0x56B]) >> 2)/
+46|sound.c|s/if ((FxPitchHi ^ v) \& 7)/if ((FxPitchHi ^ v) \& 15)/
+47|screens.c|s/if (++BallNumber >= 3)/if (++BallNumber >= 4)/
+48|screens.c|s/GameState == 0x32 \&\& StateTimer/GameState == 0x30 \&\& StateTimer/
+49|screens.c|s/if (!ram\[0x6C\]) ram\[0x6B\]--;/if (ram[0x6C]) ram[0x6B]--;/
+50|stages.c|s/y == 5 ? 2 : y == 7 ? 5 : y/y == 5 ? 2 : y == 7 ? 6 : y/
+51|stages.c|s/if (Fast(i)) { Panel\[panel\] = 0x14;/if (Fast(i)) { Panel[panel] = 0x15;/
+52|stages.c|s/TimeLeft += 10;/TimeLeft += 11;/
+53|sprites.c|s/RailPos\[b\] < 0x1C/RailPos[b] < 0x1D/
+54|display.c|s/FrameCount \& 0x20)) { PutStage/FrameCount \& 0x10)) { PutStage/
+55|pictures.c|s/from += 256;/from += 255;/
+56|screen.c|s/0x39C\] = F(0xFCC6 + i)/0x39C] = F(0xFCC5 + i)/
+70|console.c|s/row == 29/row == 30/
+71|console.c|s/n < 8; s++/n < 9; s++/
+72|console.c|s/d = h - 1 - d/d = h - d/

@@ -1,0 +1,40 @@
+1:D35D PlayFrame ; one frame of play, see c/frame.c
+0:AF9A ClearFrameScore
+0:AFA5 BankFrameScore
+0:AFD7 GrowJackpot
+0:B364 ShowMessage ; Y = text
+0:B435 HitLight
+0:BCA0 ReleaseLockTimers
+0:BCD1 LightNextTarget
+0:BD17 ResetJackpot
+0:BE3B RepairFlippers
+0:A603 ChooseMusic
+1:C373 HitGearTarget
+1:C3BE AddSpeed
+1:C5BD PauseMenu
+1:C88F DrawPopup
+1:D74A CheckPause
+1:D773 DrawBallsAndFlippers
+1:D8AC Say
+1:D8BF StartLock
+3:D586 UpdateLamps
+3:DB42 DrawLamps
+3:DBF1 ScorePopup
+E:8704 PlayNmi ; sends the last frame's work to the picture unit, then PlayFrame
+E:8AE4 PlaySpeech ; samples written by the processor, the game stands still
+F:EC4D AddScore3
+F:EC5F AddScore2
+F:EC71 AddScore1
+F:EC83 AddScore0
+F:F0C7 EndOfBallAndMessage
+F:F871 CameraDown
+F:F893 CameraUp
+F:F97B ReadPads
+F:FA3E NextRandom
+F:FA70 FrameEnd ; endless loop until the next interrupt
+F:FE80 FarCall ; A = entry * 3, Y = pair of banks
+F:FF39 SoundFrame
+F:FF4F Nmi
+F:FF82 Irq
+F:FFD6 Reset
+F:FFDE SelectBanks ; Y = pair

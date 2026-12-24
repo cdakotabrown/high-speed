@@ -1,0 +1,75 @@
+# the balls: three of them, one array for each field (address, count, name ; meaning, unit)
+0051 1 CurBall ; index of the ball being worked on
+0052 5 FreePos ; last position before the current one-pixel step: x fraction, x, y fraction, y, y page
+005E 2 FlipLeftRight ; flipper frame, 0 down .. 5 up, negative = broken; [0] left, [1] right
+0060 1 FlipUpper ; the upper right flipper, same frames
+007F 4 StepsLeft ; vx fraction, vx, vy fraction, vy still to be walked in this frame
+009E 3 StillX ; where the ball was last frame, to notice one that is stuck
+00A1 3 StillY
+00A4 3 StillFrames
+00F6 3 NoGravity ; frames of the no-gravity spell after a ramp
+03B0 1 PlungedBall ; ball that left the plunger with a skill-shot power, $FF none
+03B1 1 PlungePower
+03B3 3 CornerBounces ; bounces on the inlane tips since the ball was last near the flippers
+03B7 3 BallLeft ; 1 = moving left
+03BA 3 BallVXLo ; horizontal speed, 1/256 pixel per frame, always positive
+03BD 3 BallVXHi
+03C0 3 BallXSub ; position, 1/256 pixel
+03C3 3 BallX
+03C6 3 BallUp ; 1 = moving up
+03C9 3 BallVYLo
+03CC 3 BallVYHi
+03CF 3 BallYSub
+03D2 3 BallY ; low byte of the table line
+03D5 3 BallPage ; high byte of the table line, 1 = upper part, 2 = below the flippers
+03DB 3 BallScreenX
+03DE 3 BallScreenY
+03E1 3 BallTile
+03E4 3 BallAngle ; 256 steps for a full turn, 0 up, $40 right, $80 down, $C0 left
+03E7 3 BallSpeed ; 1/32 pixel per frame
+03EA 3 BallLayer
+03ED 3 PathLeftRamp ; 0 = on that path, else free
+03F0 3 PathRightRamp
+03F3 3 PathLock ; 0, 1, 2 .. = on path number n, $FF = none
+03F6 3 PathPlunger ; 0 = in the plunger lane
+03F9 3 RailPosSub ; how far along a path, 1/256 step
+03FC 3 RailPos
+03FF 3 RailVelLo ; signed, steps per frame
+0402 3 RailVelHi
+0405 3 PathLaneExit
+0408 3 BallGone ; not 0 = this ball is not on the table
+040E 3 StartXSub ; position at the start of the frame
+0411 3 StartX
+0414 3 StartYSub
+0417 3 StartY
+041A 3 StartPage
+041D 3 HitXSub ; last free position before the collision
+0420 3 HitX
+0423 3 HitYSub
+0426 3 HitY
+0429 3 HitPage
+042C 3 HitTile ; collision tile that was hit
+042F 3 PathEffect
+0435 3 WasFree ; 1 = the ball moved freely since the last bounce
+0438 3 BounceSeen
+043B 3 Unused43B
+043E 3 CarriedBy
+0441 3 NoHit ; 0 = hit something in this frame
+0444 3 PathFirst
+0447 3 PathJail
+044A 3 StuckBounces
+044D 3 PathTimer
+0562 1 MaxVX ; whole pixels per frame, 4
+0563 1 MaxVY ; 5
+0572 1 HitCount ; balls that hit something in this frame
+057F 3 PathSink
+0645 3 SaverHits
+0670 3 OnRail
+06F3 3 PathJail2
+0792 3 PathCarried
+0799 3 PathKickout
+079C 3 PathChopper
+07A2 3 PathCrash
+00B4 1 PairFirst
+00B5 1 PairSecond
+0432 3 EffectTimer

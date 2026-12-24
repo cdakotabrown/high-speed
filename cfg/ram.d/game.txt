@@ -1,0 +1,114 @@
+0001 1 PrgBank ; even bank at $A000, the next one at $C000
+0002 1 PpuCtrl ; copy of $2000
+0003 1 PpuMask ; copy of $2001
+0004 1 GameState ; index into the table at 1:CFED; the NMI jumps through it; $FF = no NMI work
+0005 3 Random ; [0] the number, [1] and [2] shift register
+000B 1 FrameCount
+000C 1 PadHeld ; bits: 80 A, 40 B, 20 select, 10 start, 08 up, 04 down, 02 left, 01 right
+000D 1 PadPressed
+000E 1 Pad2Held
+000F 1 Pad2Pressed
+0013 1 LastPlayer ; number of players - 1
+0017 1 StateTimer
+001A 1 SoundOn
+0038 1 ScrollX
+0039 1 ScrollY
+0042 1 OamNext ; next free byte in the sprite page, 0 = full
+0047 2 CameraY ; top line of the table on the screen, 16 bits, 8 .. $6C
+004C 1 Player
+004D 1 BallNumber
+0050 1 FadeStep
+005B 1 ExtraBalls
+005C 1 BonusX
+0073 1 PlungerPull
+0074 1 PlungerRelease
+0075 2 HitPixelX ; where inside its tile the ball stands: x, y
+007B 1 Message ; text on the display under the table
+007C 1 MessageTimer
+007D 1 MessageIdle
+007E 1 ScoreDirty
+0083 1 BumperHit ; which bumper flashes
+0084 1 BumperTimer
+0085 1 BallsToServe
+008B 1 EndOfBall ; counts down to the end of the ball
+008E 1 MusicWanted
+008F 1 MusicNow
+0091 1 NudgeX ; how far the table is pushed, -2 .. 2 pixels
+0092 1 TiltLeft ; warnings left, negative = tilted
+0093 1 TiltClock
+0094 1 NudgesLeft
+0095 1 NudgesRight
+0096 1 SpeechWanted
+009A 1 WallSound ; offset of the sound channel for the last bounce
+00A7 1 LockHoles
+00AC 1 Phase ; the big rule: 0-2 the traffic lights, 3 red, 4 freeway, 5-6 multiball coming, 7-10 multiball
+00AD 3 LightLit ; bits: green, yellow, red of the three traffic lights
+00B2 1 ExtraLit
+00B3 1 BallOrder
+00B6 1 LocksOpen
+00B7 1 JailOpen
+00BA 1 BallsLocked
+00CC 1 KickbackLoaded ; 1 = the inlanes have loaded the kickback already
+00D9 1 KickbackUsed ; 0 = the left outlane still throws the ball back
+00E1 1 ServeBall
+00EA 1 RampCount
+00EB 1 LoopTimer
+00EC 1 LoopSide
+00F2 1 MultiReady
+00F5 1 HeldBall
+00FF 1 LanePost
+046C 1 WallType ; 0-95, picks the handler in the table at 1:C104
+047D 4 ScoreAdd ; points of this frame, two decimal digits in each byte as a number 0-99, highest first
+0522 1 SoundCh0 ; sound wanted on channel 0
+0526 1 SoundCh1
+052A 1 SoundCh2
+052E 1 SoundCh3
+0564 1 Speed ; the speed shown on the dial, 1-69 (times 10?)
+0565 1 GearTarget
+0566 1 GearCount
+0567 1 GearFlash
+056F 2 LockDelay
+0573 3 SpinnerPos
+0576 3 SpinnerSub
+0579 3 SpinnerVelHi
+057C 3 SpinnerVelLo
+0077 1 HitPixelXFull ; ball position at the hit
+0078 1 HitPixelYFull
+0568 2 RampShot ; timers of the two ramps' lamps, $8C = just lit
+00D1 1 JailDoor
+00E6 1 BonusStage ; probably: which stage was won, 0 = none
+001C 4 Jackpot ; two decimal digits in each byte
+00AB 1 ExtraBallLights ; ramps made for the extra ball, 0-5
+00DF 1 DialAnimation
+00E0 1 DialFrame
+056A 1 JailTimer
+056D 1 Celebration ; which lamp show runs, negative = none
+056E 1 CelebrationStep
+0582 2 CelebrationTimer
+0063 1 CameraBall
+009C 2 FlipperIced ; probably; 1 = the flipper moves only every fourth frame
+00A9 2 MessageAnim
+00B0 1 SpeechDelay
+00B9 1 MessagePriority
+00C2 2 FlipperHurt
+001B 1 SoundOnSaved
+040B 3 BallUnder ; before the flippers move: 0 above, 1 below, $FF no flipper
+0600 10 Scores ; four players, four bytes each, two decimal digits in a byte
+063A 2 PopupX
+063C 2 PopupY
+063E 2 PopupPic ; negative = free
+0640 2 PopupTime
+0087 4 LaneTimer ; left outlane, left inlane, right inlane, right outlane: deaf for that long after a ball
+008C 1 ScrollXBefore
+008D 1 ShakeTime
+009B 1 Saves ; bits C0: kicks left in the right outlane, 30: ?, 08: a held ball between the flippers
+00C4 1 BonusTargets ; probably: which targets for a bonus stage were hit
+00CF 1 ObjectStage
+00D0 1 InBonusStage ; probably
+00D7 2 KickPicture ; picture of the kickback's plunger, left and right, negative = at rest
+00E4 1 PauseHold ; frames START has been held
+0043 1 SpriteFloor ; sprites below this line would lie in the fixed part of the screen
+068B 12 Lamps ; one bit for each lamp
+03B2 1 PoliceFlash
+038F 1 PoliceColour
+0200 100 OamPage ; the 64 sprites: y, tile, attributes, x
