@@ -22,14 +22,14 @@ The table scrolls and the score below it does not. For that the scroll position 
 
 `c/screen.c`
 ```c
-static void DisplayIrq(void) {                                 /* F:FAE1: the display under the table */
-  Delay(0x0B, 1); hw_spend(16);
-  PpuAt(0x2000); SetBgBanksNow(0x10);
-  Delay(4, 1); hw_spend(18);                                   /* the new place must come after the end of a line, and before the next */
-  hw_read(PPUSTATUS); PpuAt(0x2A40); hw_write(PPUSCROLL, ScrollXBefore);
-  hw_write(MMC3_IRQOFF, 0); hw_write(MMC3_IRQON, 0);
-  CountLines(0x11);
-  ram[0x4E] = 1; ram[0x47A] = 0x14;
+static void DisplayIrq(void) {                                 /* F:FAE1: the display under the table. Counted to the cycle: the new place must come after the end of a line, and before the next */
+  hw_spend(2); Delay(0x0B, 1); hw_spend(6);
+  PpuAt(0x2000); hw_spend(2); FourBanks(0x10);
+  Delay(4, 1); hw_spend(5);
+  hw_read(PPUSTATUS); hw_spend(2); PpuAt(0x2A40); hw_write(PPUSCROLL, ScrollXBefore);
+  hw_spend(8); hw_write(MMC3_IRQOFF, 0); hw_spend(2); hw_write(MMC3_IRQON, 0);
+  hw_spend(2); hw_write(MMC3_IRQLATCH, 0x11); hw_spend(2); hw_write(MMC3_IRQRELOAD, 1); hw_write(MMC3_IRQON, 1);
+  ram[0x4E] = 1; ram[0x47A] = 0x14; hw_spend(11);
   SetSplitHandler(0);
 ```
 

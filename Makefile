@@ -38,7 +38,10 @@ spoil:
 	tools/spoil.sh
 check-core:
 	python3 tools/check_core.py | cut -c1-400
-.PHONY: test spoil check-core
+# the PC program next to the ROM from the power switch, the same buttons, nothing put right on the way: whole games (pc/free.c)
+free: build/pcfree
+	bash tools/free.sh 9000 1 9 17 25 33 41
+.PHONY: test spoil check-core free
 
 # the PC program: the C, a console around it (pc/), no code of the ROM
 PC_SRC = $(C_SRC) pc/console.c pc/apu.c
@@ -46,6 +49,11 @@ build/pctest: $(PC_SRC) c/game.h pc/console.h pc/test.c c/tests/play.h tools/emu
 	@mkdir -p build/obj
 	$(CC) -O2 -Dprg=emu_prg -c -o build/obj/nes_pc.o tools/emu/nes.c
 	$(CC) $(CFLAGS) -o $@ $(PC_SRC) pc/test.c build/obj/nes_pc.o -lm -Wl,--wrap=hw_write
+# a free run of the PC program next to the ROM from the power switch: does it stay on the same frame? (pc/free.c)
+build/pcfree: $(PC_SRC) c/game.h pc/console.h pc/free.c c/tests/play.h tools/emu/nes.c build/gen/ram.h
+	@mkdir -p build/obj
+	$(CC) -O2 -Dprg=emu_prg -c -o build/obj/nes_free.o tools/emu/nes.c
+	$(CC) $(CFLAGS) -g -no-pie -finstrument-functions -finstrument-functions-exclude-file-list=pc/,tools/ -o $@ $(PC_SRC) pc/free.c build/obj/nes_free.o -lm -Wl,--wrap=hw_write,--wrap=hw_read
 pc: build/high-speed
 build/high-speed: $(PC_SRC) c/game.h pc/console.h pc/main.c build/gen/ram.h
 	$(CC) $(CFLAGS) $(shell sdl2-config --cflags) -o $@ $(PC_SRC) pc/main.c $(shell sdl2-config --libs) -lm

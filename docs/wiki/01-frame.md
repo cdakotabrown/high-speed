@@ -9,14 +9,15 @@ The whole game runs inside the blank interrupt (NMI). One number, `GameState`, p
 
 `c/screens.c`
 ```c
-hw_write(PPUCTRL, 8); hw_write(PPUMASK, 0); hw_write(OAMADDR, 0); hw_read(PPUSTATUS); hw_write(OAMDMA, 2);
-hw_spend(40);
+hw_spend(77); hw_write(PPUCTRL, 8); hw_spend(2); hw_write(PPUMASK, 0); hw_write(OAMADDR, 0); hw_read(PPUSTATUS); hw_spend(2); hw_write(OAMDMA, 2);
+hw_spend(26 + (s >= 0x12) + (s >= 0x13));                    /* the jump through the table at 1:CFED */
 switch (s) {
   case 0x00: case 0x04: PlayNmi(); break;
   case 0x06: case 0x08: case 0x0A: SignFrame(); break;
   case 0x0C: ShootAgain(); break;
   case 0x0E: case 0x12: TitleFades(); break;
 ```
+`hw_spend(n)` lets pass the n cycles that the original's instructions take at that place; they are counted so that the PC program stays on the original's frame ([docs/pc.md](../pc.md)). Read past them: the logic is the rest of the line.
 and so on, one line for each screen.
 
 During play that is: copy, then this. The order is the design:

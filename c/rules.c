@@ -38,7 +38,7 @@ void ShowMessage(u8 id) {
 }
 void MessageForPlayer(void) { Message = MessageIdle = Player; }                                    /* 0:A1BF */
 void Say(u8 speech) { SpeechWanted = speech; SpeechDelay = 0; }                                     /* 1:D8AC */
-void ResetJackpot(void) { for (int i = 3; i >= 0; i--) Jackpot[i] = rom8(1, 0xD8BB + i); }          /* 0:BD17 */
+void ResetJackpot(void) { hw_spend(69); for (int i = 3; i >= 0; i--) Jackpot[i] = rom8(1, 0xD8BB + i); }          /* 0:BD17 */
 void RepairFlippers(void) {                                                                         /* 0:BE3B */
   for (int i = 2; i >= 0; i--) if (FlipLeftRight[i] & 0x80) FlipLeftRight[i] = 0;
   FlipperHurt[0] = FlipperHurt[1] = 0;

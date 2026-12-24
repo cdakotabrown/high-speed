@@ -57,7 +57,8 @@ A command goes into this table when it exists and works, not before.
 | `make disasm` | regenerates `src/` from the ROM, the code map and `cfg/` | yes |
 | `make pc`, then `build/high-speed` | the PC program; headless with `--frames N`, see `docs/pc.md` | yes |
 | `make test` | ROM rebuilt; the C compared with the ROM's code: calls, whole games, pictures of the PC program; writes `docs/coverage.md` (1.5 minutes) | yes |
-| `make spoil` | plants 46 mistakes in a copy of the C, each must be noticed (6 minutes; `ONLY='^42$' tools/spoil.sh` for some) | yes |
+| `make free` | the PC program next to the ROM from the power switch, same buttons, nothing put right on the way: 6 short games (25 seconds); seeds from 1000 play better and still find differences; `tools/free.sh <frames> <seeds>`, see `docs/pc.md` | yes |
+| `make spoil` | plants 46 mistakes in a copy of the C, each must be noticed (6 minutes on an idle machine, `JOBS=16` for more at once; `ONLY='^42$' tools/spoil.sh` for some) | yes |
 | `cd docs/wiki/example && make`, `make test MESEN=...` | the wiki's starter table: new code, nothing from the ROM | yes |
 | `python3 tools/check_publish.py` | before a commit: number lists in the staged files that also stand in the ROM; judge each | yes |
 | `make check-core` | compares `tools/emu` with Mesen2; pictures: `tools/check_picture.py` | yes |
@@ -79,7 +80,7 @@ Update it in the same step as the work. "Passes" needs a date and the command th
 | 6 C, area by area; the ball | passes | `make test`: `test: PASS`; `make spoil`: 46 of 46 noticed | 2026-12-24 |
 | 7 way to the PC program chosen | passes | `docs/DECISIONS.md` 6 | 2026-12-24 |
 | 8 runtime | passes | `make pc`; `pc/console.c` | 2026-12-24 |
-| 9 lockstep | passes, frame by frame from the ROM's state; a free run shifts by a frame at loadings | `tools/pcwork.sh` in `make test` | 2026-12-24 |
+| 9 lockstep | passes frame by frame from the ROM's state, and as a free run for short games; of 16 longer ones 9 have no difference, the others part at a bonus stage or by a sound tick (`docs/pc.md`) | `tools/pcwork.sh` in `make test`; `make free`: `free: PASS` | 2026-12-24 |
 | 10 sound | partly | register writes equal (twin); the sound itself never compared or listened to | 2026-12-24 |
 | 11 front end | partly | window, keys, controller code; tried only with SDL's dummy drivers | 2026-12-24 |
 | 12 states and rewind, 13 Enhanced, 14 asset files | open | | |
@@ -97,6 +98,7 @@ Update it in the same step as the work. "Passes" needs a date and the command th
 | how to use it for another NES pinball game; snippets are checked by `python3 tools/check_wiki.py` | `docs/wiki/` |
 | the PC program, its known differences | `docs/pc.md` |
 | what each routine was compared with | `docs/coverage.md` (made by a tool) |
+| what is left to do | `TODO.md` |
 | decisions and why | `docs/DECISIONS.md` |
 | a trap that cost time | `docs/TRAPS.md`: symptom, cause, what to do |
 | what an interrupted agent was doing | `build/handoff/<name>.md` (not in git) |

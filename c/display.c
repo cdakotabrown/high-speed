@@ -188,16 +188,19 @@ static void ShowStageStatus(void) {
 void PickMessageText(void) {
   int half = FrameCount & 1;
   ram[0x7A] = half ? 7 : 0;
+  hw_spend((half ? 11 : 10) + (GameState == 0x52 ? 15 : GameState == 0x48 ? 18 : 15));           /* the times: without the return, it is called from another bank */
   if (GameState == 0x52 || GameState == 0x48) half += 2;
   ram[0x79] = rom8(2, 0xA0B5 + half);
   u8 m = Message;
   if (m >= 0x0F && m < 0x15) {                                 /* these take turns */
     u8 k = m < 0x11 ? 0 : rom8(2, 0xA0B9 + (FrameCount >> 3 & 7));
+    hw_spend(m < 0x11 ? 14 + 14 + 25 : k ? 14 + 17 + 17 : 14 + 17 + 35);
     m = k ? k : (FrameCount >> 4 & 1) + 0x0F;
     Message = m; ram[0xCD] = m;
-  }
+  } else hw_spend(m < 0x0F ? 15 : 14 + 18);
   u16 from = (u16)(rom8(2, 0xA0C1 + m) | rom8(2, 0xA0E8 + m) << 8);
-  for (int i = 13; i >= 0; i--) ram[0x62C + i] = mem(2, from + i);
+  hw_spend(22 + Cross(0xA0C1, m) + Cross(0xA0E8, m) + 209);    /* 14 turns of 15 */
+  for (int i = 13; i >= 0; i--) { ram[0x62C + i] = mem(2, from + i); hw_spend(Cross(from, (u8)i)); }
 }
 
 /* 4:ADF4. The display is redrawn in every frame. */

@@ -47,7 +47,7 @@ One number for the next free place. Whoever draws, takes places and moves it on;
 
 `c/screen.c`
 ```c
-void HideSprites(u8 from) { for (int s = from; s && s < 256; s += 4) OamPage[s] = 0xF8; }
+void HideSprites(u8 from) { hw_spend(from ? 17 + (256 - from) * 4 : 17); for (int s = from; s && s < 256; s += 4) OamPage[s] = 0xF8; }
 ```
 
 ## The ball

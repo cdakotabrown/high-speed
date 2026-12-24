@@ -33,7 +33,8 @@ void ShakeCamera(void) {                                       /* 1:C74F */
   ScrollX = shake + NudgeX;
 }
 void FlashPolice(void) {                                       /* E:99C9 */
-  if (Phase != 4) PoliceFlash = 0;
+  hw_spend(6 + (Phase == 4 ? 8 : 13)); if (Phase != 4) PoliceFlash = 0;
+  hw_spend((PoliceFlash ? 12 : 7) + 18);
   PoliceColour = rom8(14, 0x99E6 + (PoliceFlash & 7));
   if (PoliceFlash) PoliceFlash--;
 }
@@ -157,6 +158,15 @@ static void OpenBonusStage(void) {
   OpenStageDoor();
   ram[0xFE] = (u8)(((ram[0xEF] >> 2) + ram[0xDE]) & 7) << 2;
 }
+/* What play calculates takes no time here (docs/pc.md); screens that are loaded, the menus and speech are counted cycle by cycle.
+ * Where play hands over to one of these, the time it had used by then on the console stands in as one number. Both are
+ * estimates from measuring the original, not counts:
+ *  - a phrase begins 9045 to 16684 cycles later in the frame than here (13 phrases in 12 games). Its pauses wait for the next
+ *    frame, so this only decides something when a pause begins near the end of a frame. The pause menu is opened at the same
+ *    place of the frame: there the number decides how many of the three line interrupts have been before it;
+ *  - when a ball is over, the original gets to the count screen 4405 to 4471 cycles later than here (18 balls in 6 games).
+ *    That screen is loaded without waiting for a blank, so its sound ticks fall where this time puts them. */
+enum { PLAY_SO_FAR = 14000, PLAY_BEFORE_COUNT = 4436 };
 /* 1:D68D. Speech is played by the processor, sample by sample: the game stands still for it. */
 static bool Speak(void) {
   if (SpeechWanted & 0x80) return false;
@@ -164,7 +174,7 @@ static bool Speak(void) {
   if (!(SoundOn & 4)) { SpeechWanted = 0xFF; return false; }
   if (GameState == 4) return false;
   if (SpeechDelay) { SpeechDelay--; return false; }
-  PlaySpeech(0x46);
+  hw_spend(PLAY_SO_FAR); PlaySpeech(0x46);
   return true;
 }
 /* 1:D6B1. Multiball begins, one way or the other: all three balls are locked, or one of them has gone. */
@@ -191,7 +201,7 @@ static bool EndOfBallAndMessage(void) {
   if (EndOfBall && !--EndOfBall) {
     if (!ram[0xFD]) ResetJackpot();
     if (RampCount == 5) ram[0xE7] = Speed;                     /* the speed is kept for the next ball */
-    OpenBonusCount();
+    hw_spend(PLAY_BEFORE_COUNT); OpenBonusCount();
     return true;
   }
   if (TiltLeft & 0x80) {
@@ -209,7 +219,7 @@ static bool EndOfBallAndMessage(void) {
 /* 1:D74A. START for a moment or for 16 frames. */
 bool Pause(void) {
   if (PauseHold) {
-    if (PadHeld & 0x10) { if (PauseHold == 15) { OpenPause(); return true; } PauseHold++; return false; }
+    if (PadHeld & 0x10) { if (PauseHold == 15) { if (!GameState) hw_spend(PLAY_SO_FAR); OpenPause(); return true; } PauseHold++; return false; }
     PauseHold = 0;
     return false;
   }

@@ -7,7 +7,7 @@
 #include <ucontext.h>
 #include "console.h"
 #include "../c/game.h"
-Console con; u8 con_screen[SCREEN_H * SCREEN_W]; long con_late;
+Console con; u8 con_screen[SCREEN_H * SCREEN_W]; long con_late; int con_frame_line = SCREEN_H;
 static const u8 *chr_rom;
 u8 ram[0x800]; const u8 *prg;
 void Nmi(void); void Irq(void);
@@ -94,7 +94,7 @@ static void run_picture(int dots) {
       case 304: if (before && drawing()) con.v = con.t; break;
       case 341: con.dot = 0; fetched = 0;
                 if (++con.line == 262) { con.line = 0; if ((con.frame & 1) && drawing()) con.dot = 1; }
-                if (con.line == SCREEN_H) con.frame++;
+                if (con.line == con_frame_line) con.frame++;
                 break;
     }
   }
@@ -104,28 +104,41 @@ static void run_picture(int dots) {
  * The game runs in a coroutine, so that loading and speech can go on over many pictures. */
 static ucontext_t host, game; static char stack[1 << 20]; static uint64_t stop_at; static jmp_buf next_frame;
 static bool may_nest(void) { return GameState & 0x80 || GameState == 2 || GameState == 0x46; }
+static uint64_t enter(void) { if (!con.depth++) con.handler_began = con.cycles; return con.cycles; }
+static void leave(uint64_t since) { if (!--con.depth) con.handler_cycles += con.cycles - since; }
 static void poll(void) {
   if (con.frame >= stop_at) swapcontext(&game, &host);        /* the picture is complete */
   if (con.nmi_pending && con.busy) {
-    if (!may_nest()) { con_late++; longjmp(next_frame, 1); }   /* the rest of the frame is dropped, as in the original, which sets its stack back */
-    con.nmi_pending = false; bool was = con.irq_masked; con.irq_masked = true; hw_spend(7); Nmi(); con.irq_masked = was; hw_spend(6);
+    if (!may_nest()) { con_late++; con.depth = 0; longjmp(next_frame, 1); }   /* the rest of the frame is dropped, as in the original, which sets its stack back */
+    con.nmi_pending = false; bool was = con.irq_masked; con.irq_masked = true; uint64_t t = enter(); hw_spend(7); Nmi(); con.irq_masked = was; leave(t);
   }
-  if (con.irq_line && !con.irq_masked) { con.irq_masked = true; hw_spend(22); Irq(); con.irq_masked = false; hw_spend(16); }
+  if (con.irq_line && !con.irq_masked) { con.irq_masked = true; uint64_t t = enter(); hw_spend(7); Irq(); con.irq_masked = false; con.irqs++; leave(t); }
 }
+static int owed;                                             /* hw_spend(-3): the next ones spend that much less */
+void hw_waiting(void) {}
 void hw_spend(int cycles) {
+  if (cycles < 0) { owed -= cycles; return; }
+  if (owed) { int k = owed < cycles ? owed : cycles; owed -= k; cycles -= k; }
   while (cycles > 0) { int n = cycles > 6 ? 6 : cycles; cycles -= n; con.cycles += n; apu_run(n); run_picture(3 * n); poll(); }
 }
+/* An access takes four cycles, and the register is reached in the last: the picture unit has then drawn the dots of the three
+ * before and one more, as in tools/emu/nes.c. */
+static bool no_last; static void write_now(u16 a, u8 v); static u8 read_now(u16 a);
+static void access_begins(void) { hw_spend(3); no_last = owed > 0; if (no_last) owed--; else run_picture(1); }
+static void access_ends(void) { if (no_last) { no_last = false; return; } con.cycles++; apu_run(1); run_picture(2); poll(); }
 void hw_irq_on(void) { con.irq_masked = false; hw_spend(2); }
+void hw_idle(void) { for (uint64_t n = con.irqs; con.irqs == n; ) hw_spend(3); }
 static void game_runs(void) {
-  con.busy = true; Reset(); con.busy = false;
+  con.busy = true; Reset(); con.busy = false; con.work_ended = con.cycles; con.work_line = con.line;
   setjmp(next_frame);
   for (;;) {                                                   /* F:FA70: wait for the next picture */
     while (!con.nmi_pending) hw_spend(3);
-    con.nmi_pending = false; con.busy = con.irq_masked = true; hw_spend(84); Nmi(); con.busy = false;                               /* line interrupts come only if the frame has allowed them */
+    con.nmi_pending = false; con.busy = con.irq_masked = true; con.work_no++; con.work_began = con.cycles; hw_spend(7); Nmi(); con.busy = false; con.work_ended = con.cycles; con.work_line = con.line;   /* line interrupts come only if the frame has allowed them */
   }
 }
 void con_power(const u8 *prg_128k, const u8 *chr_64k) {
-  memset(&con, 0, sizeof con); memset(ram, 0, sizeof ram); prg = prg_128k; chr_rom = chr_64k; con_late = 0;
+  memset(&con, 0, sizeof con); memset(ram, 0, sizeof ram); prg = prg_128k; chr_rom = chr_64k; con_late = 0; owed = 0;
+  con.cycles = 7;                                              /* the processor's own start; the picture unit begins after it, as in tools/emu */
   static const u8 start[8] = { 0, 2, 4, 5, 6, 7, 0, 1 }; memcpy(con.reg, start, 8);
   con.irq_masked = true; apu_reset();
   getcontext(&game); game.uc_stack.ss_sp = stack; game.uc_stack.ss_size = sizeof stack; game.uc_link = 0; makecontext(&game, game_runs, 0);
@@ -134,7 +147,12 @@ void con_frame(void) { stop_at = con.frame + 1; swapcontext(&host, &game); }
 
 /* ---- registers ---- */
 void hw_write(u16 a, u8 v) {
-  if (a != 0x4011) hw_spend(a == 0x2007 ? 9 : a >= 0x8000 ? 5 : 4);     /* the times of speech in c/sound.c contain the writes */
+  bool timed = a != 0x4011;         /* the times of speech in c/sound.c contain the writes */
+  if (timed) access_begins();
+  write_now(a, v);
+  if (timed) access_ends();
+}
+static void write_now(u16 a, u8 v) {
   if (a < 0x4000 || a >= 0x8000) before_change();
   if (a < 0x4000) {
     con.open_bus = v;
@@ -164,8 +182,8 @@ void hw_write(u16 a, u8 v) {
     case 0xE001: con.irq_on = 1; break;
   }
 }
-u8 hw_read(u16 a) {
-  hw_spend(4);
+u8 hw_read(u16 a) { access_begins(); u8 v = read_now(a); access_ends(); return v; }
+static u8 read_now(u16 a) {
   if (a == 0x2002) { u8 v = (con.status & 0xE0) | (con.open_bus & 0x1F); con.status &= 0x7F; con.toggle = 0; return con.open_bus = v; }
   if (a == 0x2007) {
     u16 at = con.v & 0x3FFF; u8 v = con.read_buffer;

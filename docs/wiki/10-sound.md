@@ -5,23 +5,26 @@ Four voices. In the original each has two players: one for the melody, one for a
 `c/sound.c`
 ```c
 void SoundTick(void) {
-  for (int c = 0; c < 16; c += 4) if (!(SoundOn & 2)) ram[0x522 + c] = 0; else if (ram[0x522 + c]) StartEffect(c, ram[0x522 + c]);
-  bool beat = Beat + Tempo > 255; Beat += Tempo;
+  hw_spend(SoundOn & 2 ? 8 : 26);
+  for (int c = 0; c < 16; c += 4) if (!(SoundOn & 2)) ram[0x522 + c] = 0; else if (ram[0x522 + c]) { hw_spend(c == 12 ? 14 : 17); StartEffect(c, ram[0x522 + c]); } else hw_spend(7);
+  bool beat = Beat + Tempo > 255; Beat += Tempo; hw_spend(18);
   for (int c = 0; c < 16; c += 4) {
-    if (TuneOn) {
-      if (!beat) ShapeNote(c);
-      else if (!--NoteLeft) {
-        SlideSpeed = 0;
-        if (StartVolume) { Volume = StartVolume & 0x7F; SwellKind = 1; SwellWait = SwellHold; }
-        PlayTune(c, Ptr(TunePtr));
-      }
+    if (!TuneOn) hw_spend(7);
+    else if (!beat) { hw_spend(20); ShapeNote(c); }
+    else if (--NoteLeft) hw_spend(34);
+    else {
+      SlideSpeed = 0;
+      if (StartVolume) { Volume = StartVolume & 0x7F; SwellKind = 1; SwellWait = SwellHold; hw_spend(22); }
+      Base = Ptr(TunePtr); hw_spend(59); PlayTune(c, Base);
     }
-    if (EffectOn) {
-      if (EffectLeft >= 16) EffectLeft -= 16; else { EffectLeft |= EffectLeft << 4; PlayEffect(c, Ptr(EffectPtr)); }
-    }
+    if (!EffectOn) hw_spend(7);
+    else if (EffectLeft >= 16) { EffectLeft -= 16; hw_spend(33); }
+    else { EffectLeft |= EffectLeft << 4; Base = Ptr(EffectPtr); hw_spend(59); PlayEffect(c, Base); }
+    hw_spend(c < 12 ? 13 : 12);
   }
 }
 ```
+`hw_spend(n)` lets pass the n cycles that the original's instructions take at that place; they are counted so that the PC program stays on the original's frame ([docs/pc.md](../pc.md)). Read past them: the logic is the rest of the line.
 
 So an effect takes one voice for a moment, and the tune is never out of step.
 
@@ -30,7 +33,7 @@ Not "a note lasts n frames", which allows only a few speeds. A number is added t
 
 `c/sound.c`
 ```c
-bool beat = Beat + Tempo > 255; Beat += Tempo;
+bool beat = Beat + Tempo > 255; Beat += Tempo; hw_spend(18);
 ```
 
 `Tempo` can be anything from 1 to 255, and the music gets faster by adding 1. In the frames between the beats, notes are shaped: slides, vibrato, swelling.
@@ -40,13 +43,15 @@ Values from `$80` on are notes, followed by their length. Below are commands: re
 
 `c/sound.c`
 ```c
-case 0x01: return S16(p);                             /* go to */
-case 0x02: EffectOn &= 0xFE; *effect = true; return p;
-case 0x03: Duty = S(p); SetVolume(c, S(p) & 0x1F); Sweep = S(p + 1); PitchHi = S(p + 2); return p + 3;
-case 0x04: Repeats = S(p); SetPtr(ReturnPtr, p + 1); return S16(p + 1);            /* play a part n times */
-case 0x05: p = Ptr(ReturnPtr); return --Repeats ? S16(p) : p + 2;                  /* its end */
-case 0x06: FixedLength = S(p); return p + 1;
-case 0x07: FixedLength = 0; return p;
+case 0x01: p = Y16(p); Base = p; hw_spend(33); return p;                        /* go to */
+case 0x02: EffectOn &= 0xFE; *effect = true; hw_spend(16); return p;
+case 0x03: v = Y(p); Duty = v; hw_spend(49); SetVolume(c, v & 0x1F); Sweep = Y(p + 1); PitchHi = Y(p + 2); return p + 3;
+case 0x04: Repeats = Y(p); SetPtr(ReturnPtr, p + 1); p = Y16(p + 1); Base = p; hw_spend(67); return p;            /* play a part n times */
+case 0x05: p = Base = Ptr(ReturnPtr);                                               /* its end */
+  if (--Repeats) { p = Y16(p); Base = p; hw_spend(59); return p; }
+  hw_spend(29); return p + 2;
+case 0x06: FixedLength = Y(p); hw_spend(17); return p + 1;
+case 0x07: FixedLength = 0; hw_spend(12); return p;
 ```
 
 ## Write the high byte only if it changes
@@ -55,8 +60,8 @@ Writing the fourth register of a pulse voice restarts its wave, which is heard a
 `c/sound.c`
 ```c
 static void SendNote(int c, u8 hiBefore) {                     /* 6:ACCD. The high byte only when it changed: it restarts the wave */
-  Reg(c, 0, (Duty & 0xE0) | Volume); Reg(c, 2, PitchLo);
-  if (PitchHi != hiBefore) Reg(c, 3, PitchHi);
+  hw_spend(10); Reg(c, 0, (Duty & 0xE0) | Volume); hw_spend(4); Reg(c, 2, PitchLo); hw_spend(7);
+  if (PitchHi != hiBefore) { hw_spend(2); Reg(c, 3, PitchHi); hw_spend(6); } else hw_spend(9);
 }
 ```
 
@@ -76,8 +81,9 @@ In the original one routine looks at the state of the game and says which tune b
 `c/sound.c`
 ```c
 want = rom8(0, 0xA675 + Phase);
-if (!MusicPlays()) { MusicWanted = want; return; }
-if (!rom8(0, 0xA656 + MusicNow)) return;                 /* this one is played to its end */
+hw_spend(5 + 37);
+if (!MusicPlays()) { MusicWanted = want; hw_spend(12); return; }
+if (!rom8(0, 0xA656 + MusicNow)) { hw_spend(2 + 10 + 6); return; }                         /* this one is played to its end */
 ```
 
 ## Speech

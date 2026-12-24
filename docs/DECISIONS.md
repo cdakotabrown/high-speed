@@ -19,7 +19,7 @@ Added 2026-12-24: also skipped, in altered states only, are sound lists and pict
 Decided: everything is converted to C, and a native program runs on it. From the user's words "i want the full game done go".
 ## 6. The PC program is the hand-written C, with a console around it            2026-12-24
 Decided by the lead. Because: the C was there and compared; a machine translation would have been a second version of the game that explains nothing. The picture is drawn as on the console, since the split screen, the bent title and the ball's tiles depend on it.
-Costs: times are only near the original's. Marked waits (`hw_spend`) were tuned with `pctest` until long work took about as long as in the ROM.
+Costs: at first times were only near the original's. Since `make free` (see `docs/pc.md`) the screens, the sound player and the interrupts carry the cycles of the original's instructions (`hw_spend`), counted from the listing, so that a free run keeps to the original's frames far longer; where it still parts is in `docs/pc.md`. That makes those files longer to read; play itself is left without them.
 ## 7. Compared by whole games            2026-12-24
 Decided: `c/tests/twin.c` runs the C alone from power on. Because: with it no byte has to be left out for being scratch, except the stack.
 The hybrid run is limited to frames of play (`T=PlayFrame`): the rest is covered by the twin. Its colours of unused rows of the best ten are left out, since they come from scratch bytes (written down in the test).

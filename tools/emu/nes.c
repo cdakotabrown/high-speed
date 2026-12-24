@@ -72,8 +72,19 @@ static void ppu_write(u16 a, u8 v) {
 u8 nes_ppu_read(u16 a) { return ppu_read(a); }
 static int rendering(void) { return N.mask & 0x18; }
 
+void (*nes_reg_fn)(u16 a, u8 v, int write, u32 off);   /* if set: called for each access to a register of the console or the mapper (pc/free.c) */
 u8 nes_pad_taken; u32 nes_touch;                  /* accesses to $2007 and writes to $4000-$4017: how far a long piece of work has come (twin.c) */
-static u8 rd_reg(u16 a) {
+static u8 rd_reg2(u16 a);
+/* An instruction reaches a register in its last cycle. The picture unit has by then drawn the dots of the cycles before and one
+ * more (Mesen2, NesCpu.cpp, StartCpuCycle: 5 or 7 of the 12 steps of a cycle, a dot is 4); the rest follows after the instruction. */
+static u64 step_from; static int step_dots; static void ppu_run(int dots);
+static void ppu_to_access(void) {
+  if (flat) return;
+  int want = (int)(N.cycles - step_from - 1) * 3 + 1;
+  if (want > step_dots) { ppu_run(want - step_dots); step_dots = want; }
+}
+static u8 rd_reg(u16 a) { if (a < 0x4000) ppu_to_access(); u8 v = rd_reg2(a); if (nes_reg_fn) nes_reg_fn(a, v, 0, cur_off); return v; }
+static u8 rd_reg2(u16 a) {
   if (a < 0x4000) switch (a & 7) {
     case 2: { if (flat) N.status ^= 0x80;     /* no time passes in flat mode: let the loops that wait for the blank end */
       u8 v = (N.status & 0xE0) | (N.open_bus & 0x1F); N.status &= 0x7F; N.toggle = 0; return N.open_bus = v; }
@@ -101,8 +112,10 @@ static u8 rd(u16 a) {
 u8 nes_peek(u16 a) { return a < 0x2000 ? N.ram[a & 0x7FF] : a >= 0x8000 ? prg[prg_off(a)] : a >= 0x6000 ? N.wram[a & 0x1FFF] : 0; }
 static void bg_until(int);
 static void wr(u16 a, u8 v) {
+  if (a >= 0x2000 && (a < 0x4000 || a >= 0x8000)) ppu_to_access();
   if (render && a >= 0x2000 && (a < 0x4000 || a >= 0x8000) && !flat && N.line < 240 && N.dot < 256 && N.mask & 8) bg_until(N.dot);
   if (a < 0x2000) { a &= 0x7FF; if (wwatch[a] && wwatch_fn) wwatch_fn(a, v, cur_off); if (trace_write) trace_write[a] = 1; N.ram[a] = v; return; }
+  if (nes_reg_fn && !flat) nes_reg_fn(a, v, 1, cur_off);
   if (a < 0x4000) {
     N.open_bus = v;
     switch (a & 7) {
@@ -245,7 +258,7 @@ static void link_to(u16 a) {
 }
 /* one instruction; returns cycles */
 int nes_step(void) {
-  u64 c0 = N.cycles;
+  u64 c0 = N.cycles; step_from = c0; step_dots = 0;
   if (flat && flat_irq && irq_due && N.cycles > irq_due && N.irq_enabled && N.ram[0x19] == 0xE2) { irq_due = 0; N.irq_line = 1; }
   if (N.nmi_pending) { N.nmi_pending = 0; interrupt(0xFFFA); }
   else if (N.irq_line && !(N.p & 4)) interrupt(0xFFFE);
@@ -307,7 +320,8 @@ int nes_step(void) {
   } else N.jammed = 1;                              /* unofficial opcodes: stop and say so */
 done:;
   int used = N.cycles - c0;
-  if (!flat) ppu_run(used * 3);
+  if (!flat) ppu_run(used * 3 - step_dots);
+  step_dots = 1 << 30;                             /* outside an instruction: nes_rd, nes_wr */
   return used;
 }
 void nes_power(void) {

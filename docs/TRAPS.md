@@ -25,3 +25,13 @@ Cause: the sample falls into the middle of a frame's logic, where a few instruct
 Cause: it was typed in as a list of numbers, for convenience; no file name gives that away. Tests read tables with `rom8()` as the C does. Run `python3 tools/check_publish.py` before a commit.
 ## It builds here and not from a fresh checkout
 Cause: `build/base.nes` had been copied by hand. `make disasm` makes it now. Try `git checkout-index -a --prefix=<empty folder>/` before publishing.
+## A screen that is loading plays its music too fast, or the sign counts three frames in one
+Cause: every call into another bank writes `$2000` twice, blank interrupt off and on. Switched on while the blank flag is still set, it comes again. Not a fault of the emulator: keep it (`Far` in `c/game.h`).
+## A split is some pixels off although the cycles are counted
+Cause: a register is reached in the last cycle of the instruction, not at its start, and the picture unit has drawn 3 dots per cycle meanwhile (`ppu_to_access` in `tools/emu/nes.c`, `access_begins` in `pc/console.c`). Against Mesen2 the sign's line 115 differed in 20 of 42 pictures before that, in 3 after.
+## Two runs agree for seconds and then the sound is one tick apart
+Cause: a screen that is loaded without waiting for the blank (the count after a ball). How many ticks fall into it depends on when in the frame the loading began. `REG=4004 REGALL=1 tools/free.sh <frames> <seed>` shows the ticks of both sides.
+## A check passes, and most of it was the menu
+Cause: the player presses START once; after its only game the run idles. Equal numbers for different seeds were the hint. Count what a run did (`tools/free.sh` prints frames of play, games, phases).
+## A planted mistake is "noticed" on a busy machine
+Cause: `timeout` ends the run with 124, and that is not 0 either. `tools/spoil.sh` tells the two apart now.

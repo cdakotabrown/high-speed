@@ -4,7 +4,7 @@ n = int(sys.argv[1]); tot = {}; order = []; bad = False; notes = {}; hand = 0
 for s in range(1, n + 1):
     text = open(f'build/ref/calls{s}').read(); code = open(f'build/ref/exit{s}').read().strip(); rows = 0
     for l in text.splitlines():
-        m = re.match(r'(\S+)\s+(PASS|FAIL|NODATA) calls (\d+) compared (\d+) \(changed something (\d+)\) failed (\d+) skipped (\d+)', l)
+        m = re.match(r'(\S.*?)\s+(PASS|FAIL|NODATA) calls (\d+) compared (\d+) \(changed something (\d+)\) failed (\d+) skipped (\d+)', l)
         if m:
             rows += 1
             if m[1] not in tot: tot[m[1]] = [0] * 5; order.append(m[1])

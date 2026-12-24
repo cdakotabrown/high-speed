@@ -45,6 +45,8 @@ void hw_write(u16 r, u8 v) {
 }
 u8 hw_read(u16 r) { if (r == 0x2007) { breath(); if (inside) done++; } return nes_rd(r); }
                                                                /* the ROM's line interrupt was waiting already and came with the CLI */
+void hw_waiting(void) { if (inside && done >= until) breath(); }
+void hw_idle(void) {}                                          /* the ROM's second interrupt is passed on like any other */
 void hw_irq_on(void) { if (inside && at_once) { at_once = false; inside = false; swapcontext(&work, &home); inside = true; } }
 static bool rom_waits;                                         /* the ROM was in such a loop when the interrupt came */
 /* the start of a piece of music counts like an access: it changes what the sound part of the interrupt works on */
@@ -55,7 +57,6 @@ void __wrap_ChangeMusic(void) { if (!(MusicWanted & 0x80)) { breath(); if (insid
 static int frame_no;
 void hw_spend(int c) {
   if (inside && done >= until) {
-    if (c == WAITING) { breath(); return; }
     while (!at_once && done >= until && !rom_waits && (ram[4] == 2 || ram[4] == 0x46)) { inside = false; swapcontext(&work, &home); inside = true; }
     return;
   }

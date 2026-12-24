@@ -27,10 +27,10 @@
 40|objects.c|s/ObjY\[i\] -= 2; if (ObjY\[i\] < 0x10)/ObjY[i] -= 2; if (ObjY[i] < 0x12)/
 41|objects.c|s/Morph\[i\] = 0x1B/Morph[i] = 0x1A/
 42|objects.c|s/if (--ObjX\[i\] < 12)/if (--ObjX[i] < 13)/
-43|sound.c|s/case 0x11: Tempo += S(p)/case 0x11: Tempo += S(p) + 1/
-44|sound.c|s/VibStep = -S(p + 2)/VibStep = S(p + 2)/
+43|sound.c|s/case 0x11: Tempo += Y(p)/case 0x11: Tempo += Y(p) + 1/
+44|sound.c|s/VibStep = -Y(p + 2)/VibStep = Y(p + 2)/
 45|sound.c|s/u8 half = (u8)((v - ram\[0x56B\]) >> 1)/u8 half = (u8)((v - ram[0x56B]) >> 2)/
-46|sound.c|s/if ((FxPitchHi ^ v) \& 7)/if ((FxPitchHi ^ v) \& 15)/
+46|sound.c|s/(FxPitchHi ^ Y(p)) \& 7/(FxPitchHi ^ Y(p)) \& 15/
 47|screens.c|s/if (++BallNumber >= 3)/if (++BallNumber >= 4)/
 48|screens.c|s/GameState == 0x32 \&\& StateTimer/GameState == 0x30 \&\& StateTimer/
 49|screens.c|s/if (!ram\[0x6C\]) ram\[0x6B\]--;/if (ram[0x6C]) ram[0x6B]--;/

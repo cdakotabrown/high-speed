@@ -28,12 +28,27 @@ u8 hw_read(u16 reg);
 void hw_irq_on(void);                                   /* from here on: a waiting line interrupt comes at once */
 void hw_spend(int cycles);                              /* time that the original needs here besides the accesses themselves. It counts where
                                                          * registers change in mid-picture, in speech, and roughly in loading */
-enum { WAITING = 1 };                                   /* hw_spend(WAITING): in a loop that ends when an interrupt has come */
-static inline void hw_wait_blank(void) { while (!(hw_read(0x2002) & 0x80)) hw_spend(7); }
+void hw_waiting(void);                                  /* at the head of a loop that ends when an interrupt has changed something */
+void hw_idle(void);                                     /* cli, then a jump to itself: the original stands still until a line interrupt has come and gone */
+/* The original jumps to a routine instead of calling it, as its own last step: 3 cycles less than the call that is in the routine's time. */
+#define Jumped(call) (hw_spend(-3), call)
+#define Fell(call) (hw_spend(-6), call)                 /* or runs on into it: no call at all */
+static inline void hw_wait_blank(void) { while (!(hw_read(0x2002) & 0x80)) hw_spend(3); hw_spend(2); }   /* lda $2002; bpl: 7 cycles a turn */
 enum { PPUCTRL = 0x2000, PPUMASK, PPUSTATUS, OAMADDR, OAMDATA, PPUSCROLL, PPUADDR, PPUDATA, OAMDMA = 0x4014, SND_CHN, JOY1, JOY2,
   MMC3_SELECT = 0x8000, MMC3_DATA, MMC3_MIRROR = 0xA000, MMC3_IRQLATCH = 0xC000, MMC3_IRQRELOAD, MMC3_IRQOFF = 0xE000, MMC3_IRQON };
-static inline void PpuPut(u8 v) { hw_write(PPUDATA, v); }
+static inline void PpuPut(u8 v) { hw_spend(5); hw_write(PPUDATA, v); }      /* with the dex and bne of a loop, or the like */
+static inline void PpuByte(u8 v) { hw_write(PPUDATA, v); }                  /* where the cycles are counted beside it */
 static inline void PpuAt(u16 a) { hw_write(PPUADDR, (u8)(a >> 8)); hw_write(PPUADDR, (u8)a); }
+/* F:FE80. Code in another program bank is called through this, and F:FBC0 changes the bank for data. The C has no banks, but
+ * the original switches the blank interrupt off for the change and on again after it, and that is kept: if the blank has begun
+ * and nobody has read $2002 since, switching it on is one more interrupt. Loading a screen gets several per blank that way, and
+ * the sign before the title counts three frames in one. The numbers are the cycles of the original's instructions in between. */
+static inline void BlankOffOn(int between) { hw_write(PPUCTRL, PpuCtrl & 0x7F); hw_spend(between); hw_write(PPUCTRL, PpuCtrl); }
+static inline void FarIn(void) { hw_spend(15); BlankOffOn(55); hw_spend(14); }
+static inline void FarOut(void) { hw_spend(11); BlankOffOn(55); hw_spend(6); }
+#define Far(call) do { FarIn(); call; FarOut(); } while (0)
+static inline int Cross(u16 base, u8 index) { return ((base & 0xFF) + index) >> 8; }             /* an indexed read that leaves its page takes a cycle more */
+static inline void DataBank(void) { hw_spend(16); BlankOffOn(30); hw_spend(10); }                 /* F:FBC0 */
 
 enum { SPEED_MAX = 69, PATHS = 14 };
 enum { TILE_KICKBACK = 0x23, TILE_RIGHT_OUTLANE = 0x25, TILE_LEFT_INLANE = 0x5D, TILE_RIGHT_INLANE = 0x5E };

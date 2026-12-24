@@ -29,8 +29,8 @@ The wiki's starter table needs no ROM: `cd docs/wiki/example && make`.
 | [docs/DECISIONS.md](docs/DECISIONS.md), [docs/TRAPS.md](docs/TRAPS.md) | why it is made this way; what cost time |
 
 ## How sure is it?
-`make test` compares the C with the ROM: single routines, 52 games of up to 24,000 frames, and pictures of the PC program. `make spoil` plants 46 mistakes, and each must be noticed. Not checked: how the PC program sounds next to a real console, real window and controller, and 187 of 22,137 instructions that
-never ran in a comparison. Saved states and packages do not exist.
+`make test` compares the C with the ROM: single routines, 52 games of up to 24,000 frames, and pictures of the PC program. `make spoil` plants 46 mistakes, and each must be noticed. Not checked: how the PC program sounds next to a real console, real window and controller, and the few instructions that never ran in a comparison ([docs/coverage.md](docs/coverage.md)).
+Running freely next to the original from the power switch, the PC program stays on the same frame in 9 of 16 test games; the others part where a bonus stage is loaded or by one tick of the sound player ([docs/pc.md](docs/pc.md)). Saved states and packages do not exist. What is left: [TODO.md](TODO.md).
 
 `CLAUDE.md` and [kit/](kit/README.md) are the working rules and the method: most of this was done by Claude Code.
 
