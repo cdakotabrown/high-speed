@@ -1,11 +1,10 @@
 # To do
-State of 2026-12-24. Done: the ROM rebuilt byte for byte, the whole game in C, a PC program on it, the [wiki](docs/wiki/README.md) with a [starter table](docs/wiki/starter.md).
+State of 2026-12-24. Done: the ROM rebuilt byte for byte, the whole game in C, a PC program on it, the [wiki](docs/wiki/README.md).
 Start again with `make && make test` (a few minutes; it must end with `test: PASS`). What is known to differ: [docs/pc.md](docs/pc.md).
 
 ## Needs a person
 - [ ] Play `build/high-speed` in a real window, with keys and with a controller. Only SDL's dummy drivers were used so far.
 - [ ] Listen to the PC program's sound next to Mesen2. Which values go to the sound unit is compared, how they sound (`pc/apu.c`) is not.
-- [ ] Play the starter table and try it on a real NES or a flash cartridge.
 
 ## The PC program keeps the original's frames
 `tools/free.sh 20000 1001 1002 ...` runs both from the power switch with the same buttons. 9 of 16 games (seeds 1001 to 1016) have no difference.
@@ -31,11 +30,3 @@ How to look: `WORK=1`, `SUM=1`, `PROF=` of `tools/free.sh`, and `python3 tools/c
 - [ ] Saved states and rewind
 - [ ] Settings, keys that can be changed, high scores that are kept
 - [ ] Packages for Linux and Windows, without anything of the game in them (`kit/4-player.md`)
-
-## The starter table, for a game of one's own
-In this order, see [docs/wiki/starter.md](docs/wiki/starter.md):
-- [ ] Balls that hit each other
-- [ ] Targets, lanes, lamps, and rules that make a game of them
-- [ ] Outlanes, nudging, tilt
-- [ ] Music, title screen, high scores
-- [ ] A second screen with scrolling, on a mapper such as MMC3

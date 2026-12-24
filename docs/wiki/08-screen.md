@@ -15,8 +15,6 @@ for (; steps > 0; steps--) CameraDown();
 for (; steps < 0; steps++) CameraUp();
 ```
 
-If your table fits on one screen, take that. It is easier to play, and the starter does it.
-
 ## A display that stands still
 The table scrolls and the score below it does not. For that the scroll position must change in the middle of the picture. The original's cartridge (mapper 119, a relative of the MMC3) counts lines and interrupts the processor:
 
@@ -40,8 +38,6 @@ static void DisplayIrq(void) {                                 /* F:FAE1: the di
 ## Only copy in the blank
 In the blank there is time for the sprites and about 100 to 150 bytes more, less if your code is clumsy. The original sends per frame: half of the display (7 tiles), 5 single digits, one tile of a moving part of the picture, 5 bytes of colours, and the
 64 bytes of the ball's picture. All were made in the frame before.
-
-The starter sends 9 bytes, always the same ones: the score as finished tile numbers. Comparing whether something has changed costs more than sending it.
 
 ## Moving parts in the background
 Doors, gates and signs of the original are background tiles. A tile is read in one frame and written in the next, so a change of 30 tiles takes a second, and the player sees it as an animation.
@@ -74,5 +70,4 @@ BallScreenX[b] = (u8)(right ? BallX[b] - in : BallX[b] + in);
 One table with 128 entries. All collisions stay rectangular.
 
 ## The mapper
-The original needs 128 KiB of program and tables, 64 KiB of tiles and 8 KiB of tile memory for the ball. For a first game NROM (32 + 8 KiB) is enough: the starter uses 9 KiB of its 16. When it gets tight, MMC3 is the usual choice: line counter, small banks, and every emulator
-and flash cartridge knows it.
+The original needs 128 KiB of program and tables, 64 KiB of tiles and 8 KiB of tile memory for the ball.

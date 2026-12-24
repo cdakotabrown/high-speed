@@ -44,23 +44,6 @@ void RailVelFromSpeed(int b) { SetRailVel(b, (u16)(BallSpeed[b] * 2)); }        
 static void EnterLeftRamp(int b, u8 pos) { PathLeftRamp[b]--; SetRailPos(b, pos); RailVelFromSpeed(b); }          /* F:F476 */
 ```
 
-The starter asks two things more: the ball must come from below and be fast enough. Before that its ramp swallowed balls that fell on it, let them roll out and swallowed them again.
-
-`docs/wiki/example/src/path.s`
-```asm
-enter_ramp:
-  lda speed                     ; 1/32 -> 1/256 pixel
-  sta vxl,x
-  lda #0
-  .repeat 3
-  asl vxl,x
-  rol a
-  .endrepeat
-  sta vxh,x
-  lda #1
-  jsr on_path
-```
-
 ## Getting off
 At the far end the ball gets its speed back, in a direction that belongs to the path:
 
@@ -78,23 +61,10 @@ void LeaveRail(int b, u8 angle) {
 
 The original switches gravity off for a moment after a ramp (`NoGravity`), so that the ball shoots across instead of dropping.
 
-**The place where a path ends must be free.** The starter's generator stops with an error if it is in a wall. While a ball is on a path walls do not matter: the plunger lane of the starter is solid wall for every other ball, so none can fall back into it, and no gate is
-needed.
+While a ball is on a path, walls do not matter.
 
 ## The plunger
-Held, it is pulled a step per frame. Let go, its strength becomes the speed of the ball that waits at place 0 of the lane:
-
-`docs/wiki/example/model/model.c`
-```c
-static void plunger(void) {
-  if (S.pad & P_DOWN) { if (S.pull < 31) S.pull++; return; }
-  if (!S.pull) return;
-  for (int b = BALLS - 1; b >= 0; b--) if (S.kind[b] == RAIL && !S.path[b] && !S.p[b] && !vx(b)) { set_vx(b, S.pull * 40); sound(S_FLIP); }
-  S.pull = 0;
-}
-```
-
-Choose the numbers so that a weak pull does not get over the top: from the slope and the length, the speed needed is `sqrt(2 * slope * length)`. For the starter's 206 points at 6/256 that is about 3.1 pixels per frame, a pull of about 20 out of 31.
+Held, it is pulled a step per frame, up to 23. Let go, it flies back 6 steps per frame, and its strength becomes the speed of the ball that waits at place 0 of the lane (`c/plunger.c`).
 
 ## Locks
 A lock is a path whose far end does not let go. A timer, or the start of multiball, moves the ball on to the next path, the one that leads out:
@@ -110,4 +80,4 @@ static void LetGoAfterWait(int b, int hole) {
 ```
 
 ## Which path is it on?
-The original has one byte per kind of path and ball (`PathLock`, `PathJail`, `PathLeftRamp`, ...), and a long chain of `if` that asks them in order. Some count up, some down. The starter has a kind (none, free, on a path) and the path's number. Do that.
+The original has one byte per kind of path and ball (`PathLock`, `PathJail`, `PathLeftRamp`, ...), and a long chain of `if` that asks them in order. Some count up, some down. One number for the kind and one for the path would have done.

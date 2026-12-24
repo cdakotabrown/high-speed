@@ -24,25 +24,9 @@ static void HitOneLight(u8 colour, int light) {
 One hit on a wanted light, and everything that follows from it: points, speed on the dial, the bit for the lamp, and if all three have it, the next phase. Lit targets are bits, so "are they all lit?" is a comparison.
 
 ## Score
-Four bytes with two decimal digits each. It adds without decimal mode, which the NES does not have, and shows without a long division:
+Four bytes with two decimal digits each. It adds without decimal mode, which the NES does not have, and shows without a long division.
 
-`docs/wiki/example/src/rules.s`
-```asm
-add_score:
-@pair:
-  clc
-  adc score,y
-  cmp #100
-  bcc @fits
-  sbc #100                      ; (carry is set)
-  sta score,y
-  lda #1
-  dey
-  bpl @pair
-  rts
-```
-
-`lda #10`, `ldy #2`, `jsr add_score` is a thousand points. The original adds to a sum for the frame first. In multiball the same sum also goes into the jackpot, so every point makes it grow:
+`AddScore(2, 10)` adds 10 to the third of the four bytes, that is a thousand points. The game adds to a sum for the frame first. In multiball the same sum also goes into the jackpot, so every point makes it grow:
 
 `c/frame.c`
 ```c
@@ -58,7 +42,7 @@ void GrowJackpot(void) {
 }
 ```
 
-Decide what happens at the top. The original stays at 99,999,990 once it is reached.
+The score stays at 99,999,990 once it is reached.
 
 ## Lamps
 Every other frame, all lamps are made anew from the state of the rules. No lamp is ever switched on or off from somewhere else, so none can be forgotten:
@@ -88,17 +72,6 @@ void ShowMessage(u8 id) {
   MessageAnim[1] = rom8(0, 0xB387 + id); MessageAnim[0] = rom8(0, 0xB3AD + id);
   MessageTimer = 90;
 }
-```
-
-The same idea in the starter for sounds, where the number is the priority:
-
-`docs/wiki/example/src/rules.s`
-```asm
-want_sound:                     ; A = sound; the more important one wins
-  cmp sound
-  bcc :+
-  sta sound
-: rts
 ```
 
 ## Targets

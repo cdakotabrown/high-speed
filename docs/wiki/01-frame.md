@@ -57,40 +57,5 @@ void PlayFrame(void) {
 
 If a frame takes too long, the next interrupt simply throws the rest of it away. That happens in the original's title and menu, and it is a trap: whatever stood at the end is skipped.
 
-## Do it like this instead
-Run the game in the main loop and let the interrupt only copy. A slow frame then costs a repeated picture and nothing else.
-
-`docs/wiki/example/src/main.s`
-```asm
-loop:
-: lda ready
-  bne :-
-  jsr game_frame
-  jsr play_sound
-  jsr draw
-  lda #1
-  sta ready
-frame_done:                     ; the test looks at the state here
-  jmp loop
-```
-
-`docs/wiki/example/src/main.s`
-```asm
-nmi:
-  pha
-  txa
-  pha
-  tya
-  pha
-  lda ready
-  beq @late
-  lda #0
-  sta $2003
-  lda #>oam
-  sta $4014
-```
-
-`ready` is the whole agreement: the main loop sets it when a frame is complete, the interrupt clears it after copying. Neither touches the other's data while it is not theirs.
-
-## How much room is there?
-The starter's longest measured frame took 9,847 cycles, with up to two balls: a third of what there is. Walking a ball costs by its speed, so measure with the fastest balls. `test/run.py` prints the longest frame of each run.
+## What is better done otherwise
+With the game in the main loop, and an interrupt that only copies what is ready, a slow frame would cost a repeated picture and nothing else.

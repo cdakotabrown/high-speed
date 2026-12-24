@@ -23,16 +23,6 @@ void DrawLamps(void) {
 
 132 lamps, half of them in each frame, every second time backwards.
 
-The starter changes which flipper comes first:
-
-`docs/wiki/example/src/draw.s`
-```asm
-lda frame                     ; the flippers take turns in being first
-and #1
-tax
-jsr @flipper
-```
-
 First in the list also means **in front**. The original draws a ball before or after the flippers, by whether it lies on one or is beside it:
 
 `c/frame.c`
@@ -51,10 +41,8 @@ void HideSprites(u8 from) { hw_spend(from ? 17 + (256 - from) * 4 : 17); for (in
 ```
 
 ## The ball
-The starter's ball is one tile. The original's is 16 x 16 pixels and seems to roll: there are pictures of it for each place on the table, so that the light always comes from the same side. What lies above the ball, a ramp for example, is cut out of the picture with a mask, bit by bit, and the
+It is 16 x 16 pixels and seems to roll: there are pictures of it for each place on the table, so that the light always comes from the same side. What lies above the ball, a ramp for example, is cut out of the picture with a mask, bit by bit, and the
 result is sent as new tiles. That needs tile memory on the cartridge (CHR RAM) and a good part of a frame.
-
-Cheaper: give the ball the attribute "behind the background" while it is under a ramp. The background's colour 0 stays transparent.
 
 ## Points that rise from where something was hit
 Two of them, which take turns, each for 30 frames. They tell the player what counted better than any display does:

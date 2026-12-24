@@ -65,16 +65,6 @@ static void SendNote(int c, u8 hiBefore) {                     /* 6:ACCD. The hi
 }
 ```
 
-## The starter's player
-One voice, no music: an effect is a list of volume, pitch and length. The more important effect wins.
-
-`docs/wiki/example/src/sound.s`
-```asm
-fx_bumper: .byte $BC,$C0,$00,2, $BA,$90,$00,2, $B7,$C0,$00,2, $B4,$90,$00,2, 0
-```
-
-For music take an existing player, FamiStudio's or FamiTone, and reserve a voice for effects.
-
 ## Which music?
 In the original one routine looks at the state of the game and says which tune belongs to it. If it is another one than now, it is changed. No event ever starts music by itself:
 

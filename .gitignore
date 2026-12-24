@@ -30,7 +30,6 @@
 
 # builds, tools, things that are only read
 /build/
-/docs/wiki/example/build/
 /reference/
 /tools/bin
 /tools/src

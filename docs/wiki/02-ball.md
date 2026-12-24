@@ -2,24 +2,11 @@
 ## Position and speed
 One byte for the pixel, one for 1/256 pixel. That fraction is what makes gravity possible: 9/256 pixel per frame is nothing in one frame and 5 pixels per frame after two seconds and a half.
 
-Balls are **arrays, one per property**, with the ball's number in X:
+Balls are **arrays, one per property**, with the ball's number in X: `BallX`, `BallY`, `BallVXLo` ... each have three places (`cfg/ram.d/ball.txt`).
 
-`docs/wiki/example/src/main.s`
-```asm
-kind:       .res BALLS
-xs:         .res BALLS          ; 1/256 pixel
-xp:         .res BALLS          ; pixel
-ys:         .res BALLS
-yp:         .res BALLS
-vxl:        .res BALLS          ; velocity, signed, 1/256 pixel per frame
-vxh:        .res BALLS
-vyl:        .res BALLS
-vyh:        .res BALLS
-```
+`lda BallY,x` reads any ball's height. An array of structures would need a multiplication or a pointer for the same.
 
-`lda yp,x` reads any ball's height. An array of structures would need a multiplication or a pointer for the same.
-
-The original keeps a speed as amount and direction (`BallVX`, `BallLeft`), the starter as a signed number. Signed is less code for gravity, amounts are less code for walking and bouncing. Either works; do not mix them.
+A speed is kept as amount and direction (`BallVXLo`, `BallVXHi`, `BallLeft`), not as a signed number. That is less code for walking and bouncing, and more for gravity.
 
 ## Gravity
 
@@ -34,31 +21,7 @@ void GravityStep(int b) {
 
 Constant, every frame, no exceptions but one: after a ramp it is switched off for a moment, so that the ball flies across the table as if it came from above. There is code for sideways friction, and its constant is 0: the walls take enough.
 
-`docs/wiki/example/src/ball.s`
-```asm
-clc                           ; gravity
-lda vyl,x
-adc #GRAVITY
-sta vyl,x
-lda vyh,x
-adc #0
-sta vyh,x
-bmi @fine
-cmp #>MAX_FALL
-bcc @fine
-bne @clamp
-lda vyl,x
-cmp #<MAX_FALL+1
-bcc @fine
-@clamp:
-lda #<MAX_FALL
-sta vyl,x
-lda #>MAX_FALL
-sta vyh,x
-@fine:
-```
-
-**Always have a limit.** With a pixel by pixel walk ([page 3](03-walls.md)) a fast ball is safe, but it costs time, and nobody can play it.
+**There is a limit**, 4 pixels per frame sideways and 5 up or down. With the walk pixel by pixel ([page 3](03-walls.md)) a faster ball would be safe, but it would cost time, and nobody could play it.
 
 ## Two descriptions of the same movement
 To *move*, you want x and y. To *bounce*, you want an angle and a speed, because then a wall is one subtraction. The game converts when a ball hits something, and only then.
@@ -84,27 +47,7 @@ u8 VelocityAngle(int b) {
 }
 ```
 
-**x, y to speed.** The square root, one bit at a time. With a table of squares there is no multiplication in it:
-
-`docs/wiki/example/src/math.s`
-```asm
-lda #0                        ; the root, bit by bit from the top: is (speed | bit) squared still not too much?
-sta speed
-lda #$80
-sta t0
-@root:
-lda speed
-ora t0
-tay
-lda sum
-cmp sq_lo,y
-lda sum+1
-sbc sq_hi,y
-bcc :+
-sty speed
-: lsr t0
-bne @root
-```
+**x, y to speed** is a square root (`VelocityToSpeed` in `c/math.c`).
 
 **Back again** with one table of sines; the cosine is the same table 64 steps further:
 
@@ -119,28 +62,7 @@ void AngleToVelocity(int b) {
 }
 ```
 
-### Traps
-- **Rounding eats slow balls.** Each conversion rounds down. A ball that rolls slowly along a slope loses all its speed in it. Both games add a small push down the slope at each touch: see "Rolling" on [page 3](03-walls.md).
-- **A comparison's result dies in the next shift.** `cmp #24`, then `lsr a`, then `bcc` branches on the bit that was shifted out. The starter had this mistake; every ball lost a little too much speed, and only the comparison with the C model showed it.
-
+### A trap
+**Rounding eats slow balls.** Each conversion rounds down. A ball that rolls slowly along a slope loses all its speed in it. The game adds a small push down the slope at each touch: see "Rolling" on [page 3](03-walls.md).
 ## Chance
-A pinball table without chance repeats itself: a ball can bounce between two bumpers for ever. A shift register is enough:
-
-`docs/wiki/example/src/math.s`
-```asm
-random:
-  lda rng+1
-  lsr a
-  sta rng+1
-  lda rng
-  ror a
-  sta rng
-  bcc :+
-  lda rng+1
-  eor #$B4
-  sta rng+1
-: lda rng
-  rts
-```
-
-It must not start with 0. The original also mixes in the pads and the frame counter, so that no two games are alike. For your tests that is no obstacle, as long as the same buttons in the same frames give the same game.
+A pinball table without chance repeats itself: a ball can bounce between two bumpers for ever. `NextRandom` in `c/math.c` is a shift register that also mixes in the pads and the frame counter, so that no two games are alike. The same buttons in the same frames still give the same game, which is what the tests of this project live on.

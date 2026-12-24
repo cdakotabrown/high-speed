@@ -4,7 +4,7 @@ The NES pinball game *High Speed*, taken apart to see how it works:
 - a **disassembly** that gives the ROM back byte for byte,
 - the **whole game in C** (`c/`), compared with the ROM's own code,
 - a **PC program** that runs on that C, without any code of the ROM (SDL2),
-- a **[wiki](docs/wiki/README.md) for people who want to make a pinball game of their own for the NES**, with a [small table that works](docs/wiki/starter.md) to start from.
+- a **[wiki](docs/wiki/README.md)** that explains the systems of the game one by one, with snippets.
 
 **Nothing of the game is in here.** You need your own ROM of it; graphics, sounds and tables are read from that file. The disassembly is made from it on your computer. This project has nothing to do with the owners of the game.
 
@@ -17,13 +17,11 @@ Linux, or Windows with WSL. Needs `git`, `gcc`, `make`, `python3`, `curl`, for t
     make                    # assembles it and compares it with your ROM
     make pc                 # then: build/high-speed
 
-The wiki's starter table needs no ROM: `cd docs/wiki/example && make`.
-
 ## Read
 | | |
 |---|---|
 | [docs/how-it-works.md](docs/how-it-works.md) | how the game works, system by system, and the bugs of the original |
-| [docs/wiki/](docs/wiki/README.md) | the same knowledge for your own game, with snippets |
+| [docs/wiki/](docs/wiki/README.md) | the shorter way in, page by page, with snippets |
 | [docs/pc.md](docs/pc.md) | the PC program: keys, and what is known to differ |
 | [docs/coverage.md](docs/coverage.md) | what was compared, with numbers |
 | [docs/DECISIONS.md](docs/DECISIONS.md), [docs/TRAPS.md](docs/TRAPS.md) | why it is made this way; what cost time |
@@ -35,5 +33,4 @@ Running freely next to the original from the power switch, the PC program stays 
 `CLAUDE.md` and [kit/](kit/README.md) are the working rules and the method: most of this was done by Claude Code.
 
 ## Licence
-[MIT](LICENSE) for what was written here: tools, tests, documents, the wiki's starter table, the console around the C in `pc/`. It gives no rights to the game itself. *High Speed* belongs to its owners, and the C in `c/` follows their program closely; for a game
-of your own start from the [starter table](docs/wiki/starter.md), which has nothing from the cartridge in it.
+[MIT](LICENSE) for what was written here: tools, tests, documents, the console around the C in `pc/`. It gives no rights to the game itself. *High Speed* belongs to its owners, and the C in `c/` follows their program closely.

@@ -59,7 +59,6 @@ A command goes into this table when it exists and works, not before.
 | `make test` | ROM rebuilt; the C compared with the ROM's code: calls, whole games, pictures of the PC program; writes `docs/coverage.md` (1.5 minutes) | yes |
 | `make free` | the PC program next to the ROM from the power switch, same buttons, nothing put right on the way: 6 short games (25 seconds); seeds from 1000 play better and still find differences; `tools/free.sh <frames> <seeds>`, see `docs/pc.md` | yes |
 | `make spoil` | plants 46 mistakes in a copy of the C, each must be noticed (6 minutes on an idle machine, `JOBS=16` for more at once; `ONLY='^42$' tools/spoil.sh` for some) | yes |
-| `cd docs/wiki/example && make`, `make test MESEN=...` | the wiki's starter table: new code, nothing from the ROM | yes |
 | `python3 tools/check_publish.py` | before a commit: number lists in the staged files that also stand in the ROM; judge each | yes |
 | `make check-core` | compares `tools/emu` with Mesen2; pictures: `tools/check_picture.py` | yes |
 | `tools/twin.sh <frames> <seeds>`, `tools/pcwork.sh <frames> <seeds>` | whole games on the C alone; single frames of the PC program with pixels | yes |
@@ -95,7 +94,7 @@ Update it in the same step as the work. "Passes" needs a date and the command th
 | names of code and memory | `cfg/labels.d/<area>.txt`, `cfg/ram.d/<area>.txt` |
 | at which address each PRG bank runs | `cfg/banks.txt` |
 | who owns which files, interfaces | `docs/PORT.md` |
-| how to use it for another NES pinball game; snippets are checked by `python3 tools/check_wiki.py` | `docs/wiki/` |
+| how it works, the shorter way in; snippets are checked by `python3 tools/check_wiki.py` | `docs/wiki/` |
 | the PC program, its known differences | `docs/pc.md` |
 | what each routine was compared with | `docs/coverage.md` (made by a tool) |
 | what is left to do | `TODO.md` |
